@@ -20,7 +20,7 @@ For ages, men have struggled to predict these shifts. But it's not magic—it's 
 
 ## 💡 The Solution
 
-**"What's Her Mood?"** is a sleek, locally-run, **Light Claymorphism** dashboard built for guys who want to be proactive. By tracking the start and end dates of her cycles, this tool predicts her current biological phase (Menstrual, Follicular, Ovulation, or Luteal) and translates it into completely plain, natural language so you know exactly what to expect.
+**"What's Her Mood?"** is a **Light Claymorphism** web app that works on your phone and laptop. Log her period dates, and it predicts her current phase (Menstrual, Follicular, Ovulation or Luteal), when the next period is likely, and what that usually means, in plain language.
 
 - **Is she likely feeling low energy today?** (Bring chocolate & give extra care)
 - **Is she highly motivated?** (Plan an activity)
@@ -30,37 +30,45 @@ For ages, men have struggled to predict these shifts. But it's not magic—it's 
 
 ## ✨ Features
 
-- 🎨 **Flawless Light Clay Aesthetic**: A vibrant, 3D white-clay UI painted in soft pinks, mint greens, and lavender. 
-- 🗓️ **Panoramic 3-Month View**: See the past, present, and future at a glance so you can plan dates appropriately.
-- 🗣️ **Conversational Prediction**: Clicking a date doesn't just show data; it gives you an intuitive sentence on what she's feeling and what you should expect!
-- 🔒 **Absolute Privacy**: All data is stored strictly on your computer directly in your browser's Local Storage. No cloud, no tracking.
+- 👯 **Multiple profiles**: each with her own emoji, colour, history and predictions. The home screen shows everyone's current phase at a glance.
+- ☁️ **Synced everywhere**: sign in with Google or email; data lives in Firebase and is private to your account.
+- 📱 **Installs like an app on iPhone**: Safari → Share → Add to Home Screen.
+- 🩸 **One-tap logging**: "Period started today" / "Period ended today", plus full edit and delete of past entries.
+- 🎯 **Predictions with honest ranges**: "Dec 12, likely Dec 9–15", narrowing as it learns.
+- 💭 **Her real mood pattern**: log moods and symptoms; the app shows what *she* typically feels in each phase, not just generic tips.
+- 🗓️ **3-month calendar**: past days use her actual logged cycles; future days are marked as predicted.
+- 💾 **Backup**: export and import everything as a JSON file.
 
 ---
 
-## 🧠 The Brains: Machine Learning Engine
+## 🧠 The Brains: how predictions work
 
-Predicting a cycle isn't as simple as assuming a 28 day split. To provide highly accurate mood forecasting, this app utilizes a client-side localized algorithm mapping:
+Since v2 the engine (`src/utils/engine.js`) is a small Bayesian model built on published research:
 
-1. **Exponential Moving Average (EMA)**: Instead of treating all historical cycles equally, the engine assigns greater weight to the most recent data points. If her cycle shifts naturally over time, the algorithm instantly adapts to the new baseline.
-2. **Seasonal / Climate Modifiers**: Recognizing that heavy summer heat and intense monsoons place different physical stressors on the body, the regression engine dynamically alters cycle lengths adjusting metrics depending on the season.
-3. **Dynamic Phase Mapping**: Instead of using rigid day-counting, the engine calculates the fertile window dynamically by pinpointing Ovulation and determining Luteal overlap.
+1. **Starts from real-world averages, then learns her.** With little data it leans on statistics from 612,613 cycles ([Bull et al., 2019, *npj Digital Medicine*](https://pmc.ncbi.nlm.nih.gov/articles/PMC6710244)): 29.3 ± 5.2 day cycles. Each logged cycle shifts the estimate toward her own rhythm, and the app shows how personalised it is.
+2. **Spots forgotten logs.** A gap of about twice her usual cycle is treated as a missed entry, not one huge cycle ([Li, Urteaga, Elhadad et al., 2021](https://arxiv.org/abs/2102.12439)).
+3. **Recency-weighted, but not jumpy.** Recent cycles count more (half-life of 6 cycles), so one odd month doesn't throw everything off.
+4. **Uncertainty ranges.** Each prediction comes with an 80% window that widens for months further ahead.
+5. **Ovulation counted back from the next period** (about 13 days), because the luteal phase is the most stable part of the cycle ([Fehring et al., 2006](https://pubmed.ncbi.nlm.nih.gov/16700687/)).
+
+Mood research is mixed: a systematic review found no single premenstrual mood pattern that fits everyone ([Romans et al., 2012](https://pubmed.ncbi.nlm.nih.gov/23036262/)). That's why the app learns her own pattern from your mood logs.
+
+> ⚠️ Calendar-based predictions can't confirm ovulation. **Never use this for birth control.**
 
 ---
 
-## 🚀 How To Run
+## 🚀 Run it
+
+**Live (free):** see [DEPLOY.md](DEPLOY.md) to set up Firebase + Vercel in about 15 minutes.
+
+**Locally:**
 
 ```bash
-# Clone the repository
 git clone https://github.com/theatharvagai/whats-her-mood.git
-
-# Enter the directory
 cd whats-her-mood
-
-# Install dependencies
 npm install
-
-# Start the dashboard
-npm run dev
+npm run dev      # without .env.local it runs in local mode (data stays in the browser)
+npm test         # prediction engine tests
 ```
 
 <div align="center">

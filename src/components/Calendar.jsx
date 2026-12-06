@@ -1,81 +1,71 @@
-import React from 'react';
-import { startOfMonth, endOfMonth, eachDayOfInterval, format, getDay, addMonths, subMonths, isSameDay } from 'date-fns';
-import { getDayInfo } from '../utils/engine';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { startOfMonth, endOfMonth, eachDayOfInterval, format, getDay, addMonths, isSameDay } from 'date-fns';
+import { getDayInfo, makeCache, toKey } from '../utils/engine';
 
-const MonthView = ({ titleDate, selectedDate, setSelectedDate, records }) => {
-  const start = startOfMonth(titleDate);
-  const end = endOfMonth(titleDate);
-  const days = eachDayOfInterval({ start, end });
-  const startDay = getDay(start); // 0 (Sun) to 6 (Sat)
-  
-  const placeholders = Array.from({ length: startDay }).map((_, i) => <div key={`empty-${i}`} className="p-2"></div>);
+function MonthView({ month, selectedDate, onSelect, periods, moods, cache, today }) {
+  const days = eachDayOfInterval({ start: startOfMonth(month), end: endOfMonth(month) });
+  const blanks = getDay(days[0]);
 
   return (
-    <div className="clay-card flex-col flex" style={{flex: 1, minWidth: '360px', padding: '16px'}}>
-      <h4 className="text-center mb-4 text-dark" style={{fontSize: '20px'}}>{format(titleDate, 'MMMM yyyy')}</h4>
-      <div style={{display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '8px', textAlign: 'center'}}>
-        {['Su','Mo','Tu','We','Th','Fr','Sa'].map(d => <div key={d} style={{fontWeight: 'bold', fontSize: '14px', color: 'var(--text-light)', marginBottom: '8px'}}>{d}</div>)}
-        {placeholders}
-        {days.map(day => {
-          const info = getDayInfo(day, records);
-          const isSelected = isSameDay(day, selectedDate);
-          const isToday = isSameDay(day, new Date());
-          
+    <div className="clay-card cal-month">
+      <h4 className="text-center mb-4" style={{ fontSize: 20 }}>{format(month, 'MMMM yyyy')}</h4>
+      <div className="cal-grid">
+        {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => <div key={d} className="cal-dow">{d}</div>)}
+        {Array.from({ length: blanks }, (_, i) => <div key={`b${i}`} />)}
+        {days.map((day) => {
+          const info = getDayInfo(day, periods, today, cache);
+          const cls = ['cal-day', info.colorClass];
+          if (info.predicted) cls.push('predicted');
+          if (isSameDay(day, today)) cls.push('today');
+          if (isSameDay(day, selectedDate)) cls.push('selected');
           return (
-            <button
-              key={day.toString()}
-              onClick={() => setSelectedDate(day)}
-              style={{
-                width: '38px',
-                height: '38px',
-                margin: '0 auto',
-                borderRadius: '50%',
-                border: 'none',
-                cursor: 'pointer',
-                fontWeight: isSelected ? '800' : '500',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: isSelected ? 'inset 4px 4px 8px rgba(0,0,0,0.5)' : '4px 4px 8px rgba(0,0,0,0.05), -4px -4px 8px rgba(255,255,255,0.8)',
-                border: isSelected ? '3px solid #111' : (isToday ? '3px dashed #777' : '1px solid rgba(255,255,255,0.7)'),
-                color: 'var(--text-dark)',
-                fontSize: '16px',
-                transition: 'all 0.2s',
-                ...(isSelected ? { transform: 'scale(1.05)' } : {})
-              }}
-              className={`hover:scale-110 ${info.colorClass.split(" ")[0]}`}
-              title={info.phase}
-            >
+            <button key={day.toISOString()} className={cls.join(' ')} onClick={() => onSelect(day)}
+                    title={`${format(day, 'MMM d')}: ${info.phase}${info.predicted ? ' (predicted)' : ''}`}>
               {format(day, 'd')}
+              {moods[toKey(day)] && <span className="dot" />}
             </button>
-          )
+          );
         })}
       </div>
     </div>
   );
-};
+}
 
-export default function Calendar({ selectedDate, setSelectedDate, records }) {
-  const currentMonthDate = selectedDate; 
-  const prevMonthDate = subMonths(currentMonthDate, 1);
-  const nextMonthDate = addMonths(currentMonthDate, 1);
+export default function Calendar({ periods, moods, selectedDate, onSelect }) {
+  const [anchor, setAnchor] = useState(() => startOfMonth(new Date()));
+  const cache = useMemo(() => makeCache(periods), [periods]);
+  const today = new Date();
+  const wrap = useRef();
+
+  // on phones, scroll to the middle (current) month
+  useEffect(() => {
+    const el = wrap.current;
+    if (el && el.scrollWidth > el.clientWidth * 1.5) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+  }, [anchor]);
+
+  const months = [-1, 0, 1].map((o) => addMonths(anchor, o));
 
   return (
-    <div style={{display: 'flex', flexDirection: 'column', gap: '24px'}}>
-      
-      {/* Legend */}
-      <div className="flex justify-center gap-4 flex-wrap mb-2" style={{fontSize: '16px', fontWeight: '500'}}>
-        <span className="flex items-center gap-2"><div style={{width:'16px',height:'16px',borderRadius:'50%'}} className="bg-pink"></div> Menstrual</span>
-        <span className="flex items-center gap-2"><div style={{width:'16px',height:'16px',borderRadius:'50%'}} className="bg-mint"></div> Follicular</span>
-        <span className="flex items-center gap-2"><div style={{width:'16px',height:'16px',borderRadius:'50%'}} className="bg-purple"></div> Ovulation</span>
-        <span className="flex items-center gap-2"><div style={{width:'16px',height:'16px',borderRadius:'50%'}} className="bg-blue"></div> Luteal</span>
-        <span className="flex items-center gap-2"><div style={{width:'16px',height:'16px',borderRadius:'50%', background: '#eee', border: '1px solid #ccc'}}></div> Unknown</span>
+    <div className="stack" style={{ gap: 16 }}>
+      <div className="row justify-center" style={{ fontSize: 15, fontWeight: 500, gap: 14 }}>
+        <span className="row" style={{ gap: 6 }}><span className="legend-dot bg-pink" /> Menstrual</span>
+        <span className="row" style={{ gap: 6 }}><span className="legend-dot bg-mint" /> Follicular</span>
+        <span className="row" style={{ gap: 6 }}><span className="legend-dot bg-purple" /> Ovulation</span>
+        <span className="row" style={{ gap: 6 }}><span className="legend-dot bg-blue" /> Luteal</span>
+        <span className="row" style={{ gap: 6 }}><span className="legend-dot" style={{ border: '2px dashed #aaa' }} /> Predicted</span>
+        <span className="row" style={{ gap: 6 }}><span className="legend-dot" style={{ width: 6, height: 6, background: '#333' }} /> Mood logged</span>
       </div>
-
-      <div style={{display: 'flex', gap: '24px', overflowX: 'auto', paddingBottom: '16px'}}>
-        <MonthView titleDate={prevMonthDate} selectedDate={selectedDate} setSelectedDate={setSelectedDate} records={records} />
-        <MonthView titleDate={currentMonthDate} selectedDate={selectedDate} setSelectedDate={setSelectedDate} records={records} />
-        <MonthView titleDate={nextMonthDate} selectedDate={selectedDate} setSelectedDate={setSelectedDate} records={records} />
+      <div className="row justify-center">
+        <button className="clay-button sm" onClick={() => setAnchor(addMonths(anchor, -1))} aria-label="Previous month"><ChevronLeft size={16} /></button>
+        <button className="clay-button sm" onClick={() => { setAnchor(startOfMonth(new Date())); onSelect(new Date()); }}>Today</button>
+        <button className="clay-button sm" onClick={() => setAnchor(addMonths(anchor, 1))} aria-label="Next month"><ChevronRight size={16} /></button>
+      </div>
+      <div className="cal-wrap" ref={wrap}>
+        {months.map((m) => (
+          <MonthView key={m.toISOString()} month={m} selectedDate={selectedDate} onSelect={onSelect}
+                     periods={periods} moods={moods} cache={cache} today={today} />
+        ))}
       </div>
     </div>
   );
