@@ -41,7 +41,7 @@ Copy `.env.example` to `.env.local`, paste the 4 values, and run `npm run dev`. 
 2. Go to <https://vercel.com/signup> → **Continue with GitHub**.
 3. **Add New… → Project** → import the `whats-her-mood` repo.
 4. Framework preset should say **Vite** automatically. Leave build settings as they are.
-5. Open **Environment Variables** and add the 4 variables from the table above.
+5. No environment variables needed: the build reads them from [`.env.production`](.env.production). (Using your own Firebase project? Put your 4 values there first.)
 6. Click **Deploy**. In about a minute you get a link like `https://whats-her-mood.vercel.app`.
 
 ## 3. Allow your new domain to sign in
