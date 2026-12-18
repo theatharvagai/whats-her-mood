@@ -65,7 +65,7 @@ export default function ProfileView({ profile, onSave, onDelete, notify }) {
 
   return (
     <div className="page">
-      <header className="topbar">
+      <header className="topbar sticky-mobile">
         <div className="row" style={{ flexWrap: 'nowrap', minWidth: 0 }}>
           <button className="clay-button icon" onClick={() => go('/')} aria-label="Back to profiles"><ArrowLeft size={20} /></button>
           <div className={`avatar bg-${profile.color || 'pink'}`}>{profile.emoji || '🌸'}</div>
@@ -74,31 +74,35 @@ export default function ProfileView({ profile, onSave, onDelete, notify }) {
         <button className="clay-button sm" onClick={() => setEditing(true)}><Pencil size={16} /><span className="hide-mobile">Edit</span></button>
       </header>
 
-      <TodayCard profile={profile} periods={periods} ongoing={ongoing} onStartToday={startToday} onEndToday={endToday} />
+      <div className="o-today">
+        <TodayCard profile={profile} periods={periods} ongoing={ongoing} onStartToday={startToday} onEndToday={endToday} />
+      </div>
 
       <div className="grid-main">
         <div className="stack">
-          <DataEntry onAdd={addPeriod} />
-          <PeriodHistory periods={periods} onEdit={editPeriod} onDelete={deletePeriod} />
+          <div className="o-log"><DataEntry onAdd={addPeriod} /></div>
+          <div className="o-history"><PeriodHistory periods={periods} onEdit={editPeriod} onDelete={deletePeriod} /></div>
         </div>
-        <MoodDetail
-          selectedDate={selectedDate}
-          periods={periods}
-          moods={moods}
-          onSaveMood={setMood}
-          name={profile.name}
-        />
+        <div className="o-mood">
+          <MoodDetail
+            selectedDate={selectedDate}
+            periods={periods}
+            moods={moods}
+            onSaveMood={setMood}
+            name={profile.name}
+          />
+        </div>
       </div>
 
-      <section className="stack">
-        <h3 className="text-center" style={{ fontSize: 30, margin: 0 }}>Calendar</h3>
+      <section className="stack o-calendar">
+        <h3 className="section-title text-center">Calendar</h3>
         <Calendar periods={periods} moods={moods} selectedDate={selectedDate} onSelect={setSelectedDate} />
       </section>
 
-      <Insights periods={periods} moods={moods} name={profile.name} />
-      <Guide />
+      <div className="o-insights"><Insights periods={periods} moods={moods} name={profile.name} /></div>
+      <div className="o-guide"><Guide /></div>
 
-      <p className="small text-center">Predictions are estimates from logged dates and cannot confirm ovulation. Not for birth control.</p>
+      <p className="small text-center o-foot">Predictions are estimates from logged dates and cannot confirm ovulation. Not for birth control.</p>
 
       {editing && (
         <ProfileEditor

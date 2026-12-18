@@ -271,6 +271,123 @@ details[open].clay-card > summary::after { content: ' ▴'; }
   .hide-mobile { display: none !important; }
 }
 
+/* ===================== Shared helpers ===================== */
+.section-title { font-size: 28px; margin: 0; }
+.today-title { font-size: 30px; margin: 4px 0; }
+.cal-title { font-size: 20px; margin-bottom: 16px; }
+.cal-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; font-size: 15px; font-weight: 500; }
+.cal-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.date-pair { display: flex; gap: 8px; }
+.date-pair > * { min-width: 0; }
+
+/* Touch devices: no hover "lift" (it sticks after a tap), crisper taps */
+button, a, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (hover: none) {
+  .clay-button:hover, .profile-card:hover { transform: none; box-shadow: var(--clay-shadow-base), var(--clay-inner-shadow); }
+  .cal-day:hover { transform: none; }
+  .clay-button:active, .profile-card:active { transform: scale(0.97); box-shadow: var(--clay-pressed); }
+  .cal-day:active { transform: scale(0.92); }
+  button.chip:active { transform: scale(0.95); }
+}
+
+/* ===================== Phones ===================== */
+@media (max-width: 600px) {
+  body { background: linear-gradient(180deg, #fff 0%, #fff0f5 100%); }
+  .page {
+    padding: 14px;
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+    padding-bottom: max(32px, env(safe-area-inset-bottom));
+    gap: 18px;
+  }
+
+  /* Header: compact and stuck to the top while scrolling */
+  .topbar { padding-bottom: 12px; gap: 10px; }
+  .topbar.sticky-mobile {
+    position: sticky; top: 0; z-index: 20;
+    margin: -14px -14px 0; padding: 10px 14px 10px;
+    padding-top: max(10px, env(safe-area-inset-top));
+    background: rgba(255,255,255,0.82);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+  }
+  .topbar .avatar { width: 42px; height: 42px; font-size: 22px; box-shadow: 4px 4px 8px rgba(0,0,0,0.1), var(--clay-inner-shadow); }
+  .topbar .clay-button.icon { width: 42px; height: 42px; padding: 0; flex-shrink: 0; }
+  .brand { font-size: 26px; }
+  .brand small { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .section-title { font-size: 22px; }
+
+  /* Softer, lighter clay so cards don't look heavy on a small screen */
+  .clay-card { padding: 16px; border-radius: 22px; box-shadow: 5px 5px 12px rgba(0,0,0,0.1), -5px -5px 12px rgba(255,255,255,0.9), var(--clay-inner-shadow); }
+  h3 { font-size: 20px; }
+
+  /* Comfortable tap targets (~44px) */
+  .clay-button { min-height: 46px; }
+  .clay-button.sm { min-height: 40px; padding: 8px 14px; }
+  .clay-button.icon.sm { width: 40px; height: 40px; padding: 0; }
+  button.chip { min-height: 38px; padding: 8px 14px; font-size: 14px; }
+
+  /* Profile page order on phones: what matters most comes first */
+  .grid-main, .grid-main > .stack { display: contents; }
+  .topbar { order: 0; }
+  .o-today { order: 1; }
+  .o-calendar { order: 2; }
+  .o-mood { order: 3; }
+  .o-log { order: 4; }
+  .o-history { order: 5; }
+  .o-insights { order: 6; }
+  .o-guide { order: 7; }
+  .o-foot { order: 8; }
+
+  /* Today card: big, full-width action button */
+  .today-head { flex-direction: column; gap: 14px; }
+  .today-title { font-size: 24px; }
+  .today-action { width: 100%; }
+  .today-action .clay-button { width: 100%; font-size: 17px; }
+  .stat-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { padding: 12px; border-radius: 14px; }
+  .stat .value { font-size: 21px; }
+  .stat .sub { font-size: 12px; }
+
+  /* Calendar: one month per swipe, days fill the width */
+  .o-calendar { gap: 12px; }
+  .o-calendar .section-title { display: none; }
+  .cal-legend { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; gap: 6px 14px; font-size: 13px; }
+  .cal-wrap { gap: 28px; margin: 0 -14px; padding: 4px 14px 14px; scroll-padding: 0 14px; scrollbar-width: none; }
+  .cal-wrap::-webkit-scrollbar { display: none; }
+  .cal-month { flex: 0 0 100%; padding: 14px 10px; }
+  .cal-title { font-size: 18px; margin-bottom: 10px; }
+  .cal-grid { gap: 5px; }
+  .cal-day { width: 100%; max-width: 44px; height: auto; aspect-ratio: 1; font-size: 15px; }
+  .cal-day.today { border-width: 2px; }
+  .cal-day.selected { border-width: 2px; }
+
+  /* Mood card */
+  .o-mood h2 { font-size: 19px !important; }
+  .o-mood p[style] { font-size: 17px !important; }
+
+  /* History edit: stack the two dates */
+  .date-pair { flex-direction: column; }
+
+  /* Popups slide up from the bottom like a native sheet */
+  .modal-backdrop { align-items: flex-end; padding: 0; }
+  .modal {
+    max-width: none; max-height: 88dvh; border-radius: 26px 26px 0 0;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    animation: sheetUp .25s ease-out;
+  }
+  .modal::before { content: ''; display: block; width: 40px; height: 5px; border-radius: 3px; background: rgba(0,0,0,0.15); margin: -4px auto 4px; }
+
+  .toast { bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px)); width: calc(100% - 28px); text-align: center; }
+
+  .profile-grid { grid-template-columns: 1fr; gap: 16px; }
+  .add-card { min-height: 90px; }
+  details.clay-card > summary { font-size: 19px; }
+  .table-scroll td, .table-scroll th { padding: 10px 8px; font-size: 15px; }
+}
+
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
 /* Colour classes must win over component backgrounds above (same specificity, so they go last). */
 .bg-pink { background-color: var(--color-pink); }
 .bg-blue { background-color: var(--color-blue); }

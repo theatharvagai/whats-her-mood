@@ -11,18 +11,18 @@ export default function TodayCard({ profile, periods, ongoing, onStartToday, onE
 
   return (
     <section className={`clay-card ${color} stack`} style={{ gap: 18 }}>
-      <div className="row justify-between" style={{ alignItems: 'flex-start' }}>
+      <div className="row justify-between today-head" style={{ alignItems: 'flex-start' }}>
         <div>
           <div className="muted" style={{ color: '#555' }}>Today · {format(new Date(), 'EEEE, MMM d')}</div>
-          <h2 style={{ fontSize: 30, margin: '4px 0' }}>{info && info.phase !== 'Unknown' ? `${info.emoji} ${info.phase} phase` : 'Getting started'}</h2>
+          <h2 className="today-title">{info && info.phase !== 'Unknown' ? `${info.emoji} ${info.phase} phase` : 'Getting started'}</h2>
           <div className="bold" style={{ fontSize: 18 }}>{s.headline}</div>
           <div className="small" style={{ color: '#555' }}>{s.detail}</div>
         </div>
-        <div className="row">
+        <div className="row today-action">
           {ongoing ? (
-            <button className="clay-button" onClick={onEndToday}>✅ Period ended today</button>
+            <button className="clay-button bg-mint" onClick={onEndToday}>✅ Period ended today</button>
           ) : (
-            <button className="clay-button" onClick={onStartToday}>🩸 Period started today</button>
+            <button className="clay-button" style={{ background: '#fff' }} onClick={onStartToday}>🩸 Period started today</button>
           )}
         </div>
       </div>

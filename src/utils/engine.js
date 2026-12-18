@@ -20,6 +20,7 @@
  * objects (start of day) internally.
  */
 import { addDays, differenceInCalendarDays, format, parseISO, startOfDay } from 'date-fns';
+import { RETIRED_TAGS } from '../lib/constants';
 
 // ---- Population priors -----------------------------------------------------
 export const PRIOR = {
@@ -336,6 +337,7 @@ export const moodPatterns = (periods, moods = {}, today = new Date()) => {
     const bucket = (out[info.phase] ??= { days: 0, counts: {} });
     bucket.days++;
     for (const tag of [...(entry.moods || []), ...(entry.symptoms || [])]) {
+      if (RETIRED_TAGS.includes(tag)) continue;
       bucket.counts[tag] = (bucket.counts[tag] || 0) + 1;
     }
   }

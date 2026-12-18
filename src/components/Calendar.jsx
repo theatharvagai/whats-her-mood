@@ -9,7 +9,7 @@ function MonthView({ month, selectedDate, onSelect, periods, moods, cache, today
 
   return (
     <div className="clay-card cal-month">
-      <h4 className="text-center mb-4" style={{ fontSize: 20 }}>{format(month, 'MMMM yyyy')}</h4>
+      <h4 className="text-center cal-title">{format(month, 'MMMM yyyy')}</h4>
       <div className="cal-grid">
         {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => <div key={d} className="cal-dow">{d}</div>)}
         {Array.from({ length: blanks }, (_, i) => <div key={`b${i}`} />)}
@@ -41,20 +41,22 @@ export default function Calendar({ periods, moods, selectedDate, onSelect }) {
   // on phones, scroll to the middle (current) month
   useEffect(() => {
     const el = wrap.current;
-    if (el && el.scrollWidth > el.clientWidth * 1.5) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+    if (el && el.scrollWidth > el.clientWidth * 1.5 && el.children.length === 3) {
+      el.scrollLeft = el.children[1].offsetLeft - el.children[0].offsetLeft;
+    }
   }, [anchor]);
 
   const months = [-1, 0, 1].map((o) => addMonths(anchor, o));
 
   return (
     <div className="stack" style={{ gap: 16 }}>
-      <div className="row justify-center" style={{ fontSize: 15, fontWeight: 500, gap: 14 }}>
-        <span className="row" style={{ gap: 6 }}><span className="legend-dot bg-pink" /> Menstrual</span>
-        <span className="row" style={{ gap: 6 }}><span className="legend-dot bg-mint" /> Follicular</span>
-        <span className="row" style={{ gap: 6 }}><span className="legend-dot bg-purple" /> Ovulation</span>
-        <span className="row" style={{ gap: 6 }}><span className="legend-dot bg-blue" /> Luteal</span>
-        <span className="row" style={{ gap: 6 }}><span className="legend-dot" style={{ border: '2px dashed #aaa' }} /> Predicted</span>
-        <span className="row" style={{ gap: 6 }}><span className="legend-dot" style={{ width: 6, height: 6, background: '#333' }} /> Mood logged</span>
+      <div className="cal-legend">
+        <span className="cal-legend-item"><span className="legend-dot bg-pink" /> Menstrual</span>
+        <span className="cal-legend-item"><span className="legend-dot bg-mint" /> Follicular</span>
+        <span className="cal-legend-item"><span className="legend-dot bg-purple" /> Ovulation</span>
+        <span className="cal-legend-item"><span className="legend-dot bg-blue" /> Luteal</span>
+        <span className="cal-legend-item"><span className="legend-dot" style={{ border: '2px dashed #aaa' }} /> Predicted</span>
+        <span className="cal-legend-item"><span className="legend-dot" style={{ width: 6, height: 6, background: '#333' }} /> Mood logged</span>
       </div>
       <div className="row justify-center">
         <button className="clay-button sm" onClick={() => setAnchor(addMonths(anchor, -1))} aria-label="Previous month"><ChevronLeft size={16} /></button>

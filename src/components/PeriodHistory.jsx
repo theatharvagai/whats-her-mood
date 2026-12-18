@@ -12,7 +12,7 @@ function Row({ p, gap, onEdit, onDelete }) {
   if (editing) {
     return (
       <div className="stack" style={{ gap: 8, padding: 10, borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
-        <div className="row" style={{ gap: 8, flexWrap: 'nowrap' }}>
+        <div className="date-pair">
           <input className="clay-input" type="date" value={start} onChange={(e) => setStart(e.target.value)} aria-label="Start" />
           <input className="clay-input" type="date" value={end} min={start} onChange={(e) => setEnd(e.target.value)} aria-label="End" />
         </div>

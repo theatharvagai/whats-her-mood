@@ -30,7 +30,7 @@ export default function Login() {
   };
 
   return (
-    <div className="page" style={{ maxWidth: 460, minHeight: '100vh', justifyContent: 'center' }}>
+    <div className="page" style={{ maxWidth: 460, minHeight: '100dvh', justifyContent: 'center' }}>
       <div className="text-center">
         <div style={{ fontSize: 64 }}>🌸</div>
         <h1 className="brand">What's Her Mood?</h1>

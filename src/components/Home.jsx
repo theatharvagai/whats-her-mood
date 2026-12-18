@@ -97,7 +97,7 @@ export default function Home({ user, profiles, onSave, notify, isCloud }) {
       )}
 
       <section className="stack">
-        <h2 style={{ fontSize: 28, margin: 0 }}>Profiles</h2>
+        <h2 className="section-title">Profiles</h2>
         <div className="profile-grid">
           {profiles.map((p) => <ProfileCard key={p.id} profile={p} />)}
           <button className="clay-card add-card" onClick={() => setCreating(true)}><Plus size={22} /> Add profile</button>

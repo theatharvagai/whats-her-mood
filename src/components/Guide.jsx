@@ -27,7 +27,7 @@ export default function Guide() {
         </div>
         <ul style={{ fontSize: 16, lineHeight: 1.6, color: '#444', paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <li><strong>Every person is different.</strong> Studies find no single mood pattern that fits everyone (Romans et al. 2012), so the "her own pattern" section built from your logs matters more than the generic tips.</li>
-          <li><strong>PMS:</strong> physical and emotional symptoms in the 1–2 weeks before a period (mood swings, tender breasts, cravings, fatigue).</li>
+          <li><strong>PMS:</strong> physical and emotional symptoms in the 1–2 weeks before a period (mood swings, bloating, cravings, fatigue).</li>
           <li><strong>Estrogen:</strong> the main female sex hormone. Higher levels often lift mood and energy.</li>
           <li><strong>Progesterone:</strong> rises after ovulation; can make someone feel sleepy, calmer or more sensitive.</li>
           <li><strong>Libido:</strong> overall sexual desire.</li>

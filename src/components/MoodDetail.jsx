@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { format, isAfter, startOfDay } from 'date-fns';
 import { getDayInfo, moodPatterns, toKey } from '../utils/engine';
-import { MOOD_TAGS, SYMPTOM_TAGS } from '../lib/constants';
+import { MOOD_TAGS, SYMPTOM_TAGS, RETIRED_TAGS } from '../lib/constants';
 
 const MIN_DAYS_FOR_PATTERN = 3;
 
@@ -16,7 +16,7 @@ function TagPicker({ tags, value, onToggle }) {
 }
 
 function MoodLogger({ dateKey, saved, onSave }) {
-  const initial = { moods: saved?.moods || [], symptoms: saved?.symptoms || [], note: saved?.note || '' };
+  const initial = { moods: saved?.moods || [], symptoms: (saved?.symptoms || []).filter((t) => !RETIRED_TAGS.includes(t)), note: saved?.note || '' };
   const [sel, setSel] = useState(initial);
   const toggle = (field) => (t) =>
     setSel((s) => ({ ...s, [field]: s[field].includes(t) ? s[field].filter((x) => x !== t) : [...s[field], t] }));
